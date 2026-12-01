@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
 import { WHATSAPP_URL } from "@shared/contact";
+import { useLang } from "@/lib/i18n";
 
 interface FAQItem {
   q: string;
@@ -171,6 +172,168 @@ const FAQS: FAQItem[] = [
   },
 ];
 
+// Versi English — urutan & isi sama persis dengan FAQS di atas.
+const FAQS_EN: FAQItem[] = [
+  // ── Units & Facilities ─────────────────────────────────────────────────────
+  {
+    q: "Do you rent by the room or the whole house?",
+    a: "By the whole house/unit — not by the room. You and your group have the entire house to yourselves, with no other guests. 100% privacy guaranteed.",
+  },
+  {
+    q: "What is the maximum capacity of each unit?",
+    a: "Each unit is ideal for 4–6 adults. If your group includes young children, the total number can be more flexible.",
+  },
+  {
+    q: "What's the difference between Ndalem Belakang and Ndalem Tengah?",
+    a: (
+      <div className="space-y-3">
+        <div>
+          <p className="font-semibold text-foreground mb-1">Ndalem Belakang</p>
+          <p>Has a private garden and a peaceful rice field view. Perfect for guests who want a more private, premium atmosphere.</p>
+        </div>
+        <div>
+          <p className="font-semibold text-foreground mb-1">Ndalem Tengah</p>
+          <p>The value option, with equally complete facilities and a larger parking area. Still comfortable for families or small groups.</p>
+        </div>
+        <p className="text-muted-foreground/80 text-sm">Both are offered at the same price — the main difference is the atmosphere and layout.</p>
+      </div>
+    ),
+  },
+  {
+    q: "What facilities does each unit have?",
+    a: (
+      <div>
+        <p className="mb-3">Each unit comes with:</p>
+        <ul className="space-y-1.5 text-sm">
+          {[
+            "AC in every bedroom",
+            "Wi-Fi throughout the house",
+            "Fully equipped kitchen — stove, fridge, water dispenser, cooking & dining utensils",
+            "Living room with Smart TV",
+            "Dining area",
+            "Water heater in the bathroom",
+            "Towels provided",
+            "Vehicle parking area",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <span className="text-primary mt-0.5">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+  },
+  {
+    q: "Is parking available?",
+    a: "Yes, there is parking for both cars and motorcycles. If you're coming as a large group, please let us know how many vehicles you'll bring.",
+  },
+
+  // ── Rates & Payment ────────────────────────────────────────────────────────
+  {
+    q: "How much does it cost to stay at Ndalem Pleret?",
+    a: (
+      <div className="space-y-2">
+        <p>Rates start from <strong className="text-foreground">Rp600.000 / night</strong>.</p>
+        <p>Special rates are available for weekly and monthly stays — please contact us directly for the best offer.</p>
+        <p className="text-sm text-muted-foreground/80">Rates may vary during high season, public holidays, or long weekends.</p>
+      </div>
+    ),
+  },
+  {
+    q: "How much is the deposit and when is it refunded?",
+    a: "A Rp500.000 security deposit is paid together with your full payment before check-in. It is refunded in full after check-out and an inspection of the unit — as long as there is no damage or loss.",
+  },
+  {
+    q: "How do I book and pay?",
+    a: (
+      <div className="space-y-2">
+        <p>You can book directly on this website — choose a unit, fill in your guest details, and submit. Once we receive your booking, we'll contact you via WhatsApp for:</p>
+        <ul className="space-y-1 text-sm ml-4 list-disc">
+          <li>Availability confirmation</li>
+          <li>Payment instructions (bank transfer / QRIS)</li>
+          <li>Check-in details and arrival coordination</li>
+        </ul>
+        <p className="text-sm text-muted-foreground/80 mt-2">Your booking is confirmed only once payment has been received.</p>
+      </div>
+    ),
+  },
+  {
+    q: "Can I rent weekly or monthly?",
+    a: "Yes. We offer special rates for weekly and monthly stays. Please contact us via WhatsApp for an offer tailored to the length of your stay.",
+  },
+
+  // ── Check-in & Policies ────────────────────────────────────────────────────
+  {
+    q: "What are the check-in and check-out times?",
+    a: (
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-3">
+          <span className="bg-primary/10 text-primary font-semibold px-3 py-1 rounded-lg text-sm min-w-[110px] text-center">Check-in</span>
+          <span>From 2:00 PM (WIB)</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="bg-muted text-muted-foreground font-semibold px-3 py-1 rounded-lg text-sm min-w-[110px] text-center">Check-out</span>
+          <span>By 12:00 PM (WIB) at the latest</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    q: "Is early check-in or late check-out possible?",
+    a: "Yes, depending on the unit's schedule that day. Please contact us in advance to confirm so we can get everything ready for you.",
+  },
+  {
+    q: "What if I need to cancel or reschedule?",
+    a: "Please contact us right away via WhatsApp at +62 851 2131 4631 before your check-in date. We'll do our best to help you change dates or find the best solution, depending on the situation and unit availability.",
+  },
+  {
+    q: "Is housekeeping provided during my stay?",
+    a: "For short stays (1–3 nights), the house is cleaned before check-in and after check-out. For longer stays, regular housekeeping can be arranged as needed — just let us know when you book.",
+  },
+  {
+    q: "Can visitors or relatives come by?",
+    a: "Yes. We only ask that you let us know in advance so our staff can arrange access properly and keep everyone comfortable.",
+  },
+  {
+    q: "Are pets allowed?",
+    a: "Please check with us via WhatsApp before bringing a pet. It depends on the unit's condition and the type of animal.",
+  },
+
+  // ── Location & More ───────────────────────────────────────────────────────
+  {
+    q: "Is it close to Graha Saba Buana?",
+    a: "Yes, just about 5 minutes from Graha Saba Buana. Thanks to the easy access, Ndalem Pleret is often the top choice for guests attending weddings or events there.",
+  },
+  {
+    q: "What's around Ndalem Pleret?",
+    a: "We're strategically located in the middle of Solo — close to Pasar Gede (±10 min), Keraton Kasunanan Solo (±12 min), Galabo (Solo's famous night culinary center), 24-hour minimarkets, and plenty of restaurants and local eateries nearby.",
+  },
+  {
+    q: "Why choose Ndalem Pleret over a hotel?",
+    a: (
+      <div className="space-y-3">
+        <p>Starting from Rp600.000/night, you get <strong className="text-foreground">an entire house</strong> — not just a room. That means:</p>
+        <ul className="space-y-1.5 text-sm">
+          {[
+            "Total privacy — no other guests in the same house",
+            "More comfortable for large families, groups, or family gatherings",
+            "A full kitchen to cook your own meals and save on daily dining",
+            "A spacious living room to chat and relax together",
+            "A warm, homey atmosphere — not a formal hotel feel",
+            "A strategic location near event venues and central Solo",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <span className="text-primary mt-0.5 shrink-0">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+  },
+];
+
 function FAQItem({ item, isOpen, onToggle }: {
   item: FAQItem;
   isOpen: boolean;
@@ -213,6 +376,8 @@ function FAQItem({ item, isOpen, onToggle }: {
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { lang, t } = useLang();
+  const faqs = lang === "en" ? FAQS_EN : FAQS;
 
   function toggle(i: number) {
     setOpenIndex(openIndex === i ? null : i);
@@ -221,7 +386,7 @@ export function FAQSection() {
   return (
     <section id="faq" className="py-24 bg-secondary/30 dark:bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading title="Pertanyaan yang Sering Ditanyakan" subtitle="FAQ" />
+        <SectionHeading title={t("Pertanyaan yang Sering Ditanyakan", "Frequently Asked Questions")} subtitle="FAQ" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
 
@@ -234,7 +399,7 @@ export function FAQSection() {
               transition={{ duration: 0.6 }}
               className="bg-white dark:bg-card rounded-2xl shadow-sm border border-border/50 divide-y divide-border/50 overflow-hidden"
             >
-              {FAQS.map((item, i) => (
+              {faqs.map((item, i) => (
                 <FAQItem
                   key={i}
                   item={item}
@@ -255,16 +420,23 @@ export function FAQSection() {
           >
             {/* Quick facts */}
             <div className="bg-primary dark:bg-[hsl(28,35%,20%)] text-white rounded-2xl p-6 shadow-sm border border-transparent dark:border-white/10">
-              <p className="text-xs uppercase tracking-widest text-white/60 mb-3 font-semibold">Ringkasan Cepat</p>
+              <p className="text-xs uppercase tracking-widest text-white/60 mb-3 font-semibold">{t("Ringkasan Cepat", "Quick Facts")}</p>
               <ul className="space-y-2.5 text-sm">
-                {[
+                {t([
                   "✓  Sewa per rumah — privasi 100%",
                   "✓  4–6 orang per unit",
                   "✓  Check-in 14.00 · Check-out 12.00",
                   "✓  Mulai Rp600.000 / malam",
                   "✓  Deposit Rp500.000 (refundable)",
                   "✓  Tersedia sewa mingguan & bulanan",
-                ].map((item) => (
+                ], [
+                  "✓  Whole-house rental — 100% privacy",
+                  "✓  4–6 guests per unit",
+                  "✓  Check-in 2 PM · Check-out 12 PM",
+                  "✓  From Rp600.000 / night",
+                  "✓  Rp500.000 deposit (refundable)",
+                  "✓  Weekly & monthly stays available",
+                ]).map((item) => (
                   <li key={item} className="text-white/85 leading-snug">{item}</li>
                 ))}
               </ul>

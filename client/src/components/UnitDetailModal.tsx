@@ -4,6 +4,7 @@ import { X, ChevronLeft, ChevronRight, BedDouble, Users, Wifi, Wind, Tv, ChefHat
 import { Button } from "@/components/ui/button";
 import { formatIDR } from "@shared/format";
 import { PriceDisplay } from "@/components/PriceDisplay";
+import { useLang, type Lang } from "@/lib/i18n";
 
 interface UnitDetail {
   id: number;
@@ -108,8 +109,60 @@ const UNIT_DETAILS: UnitDetail[] = [
   },
 ];
 
-export function getUnitDetail(slug: "belakang" | "tengah") {
-  return UNIT_DETAILS.find((u) => u.slug === slug)!;
+// Versi English per unit — urutan foto/fasilitas/highlight sama dengan UNIT_DETAILS.
+const UNIT_DETAILS_EN: Record<UnitDetail["slug"], {
+  tagline: string; description: string; captions: string[]; facilities: string[]; highlights: string[];
+}> = {
+  belakang: {
+    tagline: "A home with a soothing rice field view",
+    description:
+      "Ndalem Belakang is a 2-story house with a calm atmosphere and a distinctive rice field view. It has 2 bedrooms, a spacious living room, a fully equipped kitchen, and a parking area. Perfect for families or groups looking for a peaceful stay on the edge of Solo.",
+    captions: [
+      "Exterior", "Exterior #2", "Living Room", "Living Room #2",
+      "Bedroom 1", "Bedroom 1 #2", "Bedroom 2", "Bedroom 2 #2",
+      "Kitchen & Cookware", "Dining Table", "Bathroom", "2nd Floor",
+      "2nd Floor #2", "Rice Field View", "Clothes Drying Area",
+    ],
+    facilities: ["2 Bedrooms", "Bathroom", "Full Kitchen", "Fast Wi-Fi", "Smart TV", "AC in Every Room", "Parking Area", "Max 6 Guests"],
+    highlights: [
+      "Rice field view right from the house",
+      "2 floors with plenty of space",
+      "Full kitchen with cookware",
+      "Quiet surroundings & complete privacy",
+    ],
+  },
+  tengah: {
+    tagline: "A warm home with complete modern amenities",
+    description:
+      "Ndalem Tengah offers a warm, homey feel with a modern touch. This 2-story house has 2 bedrooms, a cozy living room, a dining table, a kitchen, and bathrooms upstairs and downstairs. Ideal for families who want complete comfort in Solo.",
+    captions: [
+      "Exterior", "Exterior #2", "Living Room", "Kitchen & Living Room",
+      "Bedroom 1", "Bedroom 1 #2", "Bedroom 2", "Bedroom 2 #2",
+      "Dining Table", "Upstairs Bathroom", "Downstairs Toilet", "2nd Floor",
+      "Clothes Drying Room",
+    ],
+    facilities: ["2 Bedrooms", "2 Bathrooms", "Full Kitchen", "Fast Wi-Fi", "Smart TV", "AC in Every Room", "Parking Area", "Max 6 Guests"],
+    highlights: [
+      "2 bathrooms (upstairs & downstairs)",
+      "Spacious & cozy living room",
+      "Family dining table",
+      "Modern & complete amenities",
+    ],
+  },
+};
+
+export function getUnitDetail(slug: "belakang" | "tengah", lang: Lang = "id"): UnitDetail {
+  const base = UNIT_DETAILS.find((u) => u.slug === slug)!;
+  if (lang !== "en") return base;
+  const en = UNIT_DETAILS_EN[slug];
+  return {
+    ...base,
+    tagline: en.tagline,
+    description: en.description,
+    photos: base.photos.map((p, i) => ({ ...p, caption: en.captions[i] ?? p.caption })),
+    facilities: base.facilities.map((f, i) => ({ ...f, label: en.facilities[i] ?? f.label })),
+    highlights: en.highlights,
+  };
 }
 
 interface UnitDetailModalProps {
@@ -121,9 +174,10 @@ interface UnitDetailModalProps {
 export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps) {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  const { lang, t } = useLang();
 
   if (!slug) return null;
-  const unit = getUnitDetail(slug);
+  const unit = getUnitDetail(slug, lang);
   const photos = unit.photos;
 
   function prev() { setPhotoIdx((i) => (i - 1 + photos.length) % photos.length); }
@@ -208,7 +262,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
                 </div>
                 <div className="text-right shrink-0">
                   <PriceDisplay currentPrice={unit.pricePerNight} size="lg" className="text-right" />
-                  <div className="text-xs text-muted-foreground mt-0.5">/malam</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{t("/malam", "/night")}</div>
                 </div>
               </div>
 
@@ -227,7 +281,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
 
               {/* Facilities */}
               <div>
-                <h3 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wide">Fasilitas</h3>
+                <h3 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wide">{t("Fasilitas", "Facilities")}</h3>
                 <div className="grid grid-cols-4 gap-3">
                   {unit.facilities.map(({ icon: Icon, label }) => (
                     <div key={label} className="flex flex-col items-center gap-1.5 p-3 bg-muted/40 rounded-xl text-center">
@@ -240,7 +294,10 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
 
               {/* Cleaning fee note */}
               <p className="text-xs text-muted-foreground text-center">
-                + Deposit jaminan Rp 500.000 · dikembalikan setelah check-out &amp; pengecekan unit
+                {t(
+                  "+ Deposit jaminan Rp 500.000 · dikembalikan setelah check-out & pengecekan unit",
+                  "+ Rp 500.000 security deposit · refunded after check-out & unit inspection"
+                )}
               </p>
             </div>
           </div>
@@ -249,7 +306,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
           <div className="px-5 py-4 border-t border-border/50 bg-white dark:bg-card">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="text-xs text-muted-foreground">Harga per malam</p>
+                <p className="text-xs text-muted-foreground">{t("Harga per malam", "Price per night")}</p>
                 <p className="font-bold text-lg text-primary leading-tight">
                   {formatIDR(unit.pricePerNight)}
                 </p>
@@ -261,7 +318,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
               className="w-full h-12 rounded-xl font-bold text-base"
             >
               <Calendar className="w-4 h-4 mr-2" />
-              Pesan {unit.name}
+              {t("Pesan", "Book")} {unit.name}
             </Button>
           </div>
         </motion.div>

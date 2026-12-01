@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/PriceDisplay";
+import { useLang } from "@/lib/i18n";
 
 interface StickyBookingBarProps {
   onOpenBooking: () => void;
@@ -10,6 +11,7 @@ interface StickyBookingBarProps {
 
 export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
   const [visible, setVisible] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,10 +34,10 @@ export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
         >
           <div className="bg-white dark:bg-card border-t border-border shadow-2xl px-4 py-3 flex items-center gap-3">
             <div className="flex-1">
-              <p className="text-xs text-muted-foreground">Mulai dari</p>
+              <p className="text-xs text-muted-foreground">{t("Mulai dari", "Starting from")}</p>
               <div className="flex items-end gap-1">
                 <PriceDisplay currentPrice={600_000} size="sm" />
-                <span className="text-xs text-muted-foreground pb-0.5">/malam</span>
+                <span className="text-xs text-muted-foreground pb-0.5">{t("/malam", "/night")}</span>
               </div>
             </div>
             <Button
@@ -43,7 +45,7 @@ export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
               className="rounded-xl px-6 h-11 font-semibold text-sm shadow-lg shrink-0"
             >
               <Calendar className="w-4 h-4 mr-2" />
-              Pesan Sekarang
+              {t("Pesan Sekarang", "Book Now")}
             </Button>
           </div>
         </motion.div>
@@ -55,6 +57,7 @@ export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
 // Desktop version — floats on right side
 export function FloatingBookingButton({ onOpenBooking }: StickyBookingBarProps) {
   const [visible, setVisible] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.75);
@@ -78,7 +81,7 @@ export function FloatingBookingButton({ onOpenBooking }: StickyBookingBarProps) 
             className="rounded-full h-14 px-6 shadow-2xl font-semibold"
           >
             <Calendar className="w-5 h-5 mr-2" />
-            Pesan Sekarang
+            {t("Pesan Sekarang", "Book Now")}
           </Button>
         </motion.div>
       )}

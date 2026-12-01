@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import { useLang } from "@/lib/i18n";
 
 // ── Review asli dari Google Maps ──────────────────────────────────────────────
 const TESTIMONIALS = [
@@ -11,6 +12,11 @@ const TESTIMONIALS = [
     text: "Menyenangkan menginap di Ndalem Pleret. Fasilitas lengkap: dispenser, handuk, air panas, dapur plus peralatan masak dan makan, WiFi, TV, AC. Penjaga dan owner sangat ramah dan helpfull. Lokasi dekat kuliner dan Stadion Manahan. Kebersihan selalu terjaga. Terimakasih!",
     date: "Januari 2025",
     highlight: "⭐ Local Guide",
+    en: {
+      text: "A pleasant stay at Ndalem Pleret. Complete facilities: water dispenser, towels, hot water, a kitchen with cooking and dining utensils, WiFi, TV, AC. The caretaker and owner are very friendly and helpful. Close to good food and Manahan Stadium. Always kept clean. Thank you!",
+      date: "January 2025",
+      highlight: "⭐ Local Guide",
+    },
   },
   {
     name: "Vera Elviana",
@@ -19,6 +25,11 @@ const TESTIMONIALS = [
     text: "MasyaAllah seneng bisa singgah di Ndalem Pleret! Guest house-nya bersih, fasilitas lengkap, disediakan handuk juga, owner fast respon, bapak penjaga sangat ramah. Yang paling wow ternyata dekat rumah Pak Jokowi! Rekomended banget buat yang cari GH / homestay area Solo.",
     date: "Juni 2024",
     highlight: "Menginap Keluarga",
+    en: {
+      text: "MasyaAllah, so happy to have stayed at Ndalem Pleret! The guest house is clean and fully equipped, towels are provided too, the owner responds fast, and the caretaker is very friendly. The real wow: it's close to Pak Jokowi's house! Highly recommended for anyone looking for a guest house / homestay in the Solo area.",
+      date: "June 2024",
+      highlight: "Family Stay",
+    },
   },
   {
     name: "Gandha Asmara",
@@ -27,6 +38,11 @@ const TESTIMONIALS = [
     text: "Ndalem Pleret adalah guest house yang terletak sangat strategis di tengah kota Solo, tidak jauh dari pintu tol. Fasilitas lengkap: bantal, guling, selimut, kamar AC, TV, internet, 2 kamar mandi, 2 kamar tidur, peralatan makan & masak, pemanas air, kulkas, WC duduk. Selamat berlibur bersama keluarga!",
     date: "2022",
     highlight: "⭐ Local Guide · 306 Ulasan",
+    en: {
+      text: "Ndalem Pleret is a guest house in a very strategic spot in the middle of Solo, not far from the toll gate. Complete facilities: pillows, bolsters, blankets, air-conditioned rooms, TV, internet, 2 bathrooms, 2 bedrooms, dining & cooking utensils, water heater, fridge, western toilet. Enjoy your holiday with the family!",
+      date: "2022",
+      highlight: "⭐ Local Guide · 306 Reviews",
+    },
   },
   {
     name: "AH!",
@@ -35,6 +51,11 @@ const TESTIMONIALS = [
     text: "Check in sekeluarga 6 orang. Fasilitas oke banget — rumah 2 lantai, 2 kamar mandi, 2 kamar tidur + 1 sofa bed, ruang tamu & TV, dapur kompor, jemuran. Daerah sunyi. Overall nyaman untuk tinggal dan harganya masih masuk akal. Semoga bisa menginap lagi!",
     date: "2023",
     highlight: "Keluarga 6 Orang",
+    en: {
+      text: "Checked in as a family of 6. Great facilities — a 2-story house, 2 bathrooms, 2 bedrooms + 1 sofa bed, living room & TV, kitchen with stove, clothesline. Quiet area. Overall comfortable to stay in and the price is still reasonable. Hope to stay again!",
+      date: "2023",
+      highlight: "Family of 6",
+    },
   },
   {
     name: "delfi hotmaida",
@@ -43,6 +64,11 @@ const TESTIMONIALS = [
     text: "Dengan harga yang lumayan murah tapi fasilitas baik dan lengkap — ada peralatan masak, kompor, air mineral, dan kulkas. Sangat worth it untuk menginap di Solo bersama keluarga.",
     date: "April 2025",
     highlight: "Tamu Terbaru",
+    en: {
+      text: "A fairly affordable price, yet good and complete facilities — there are cooking utensils, a stove, mineral water, and a fridge. Totally worth it for a family stay in Solo.",
+      date: "April 2025",
+      highlight: "Recent Guest",
+    },
   },
   {
     name: "Max Hendrik",
@@ -51,6 +77,11 @@ const TESTIMONIALS = [
     text: "Tempat nyaman dan bersih. Fasilitas oke — ada kulkas dan TV. Kamar mandi bagus dilengkapi shower. Sangat recommended untuk menginap di Solo.",
     date: "April 2025",
     highlight: "⭐ Local Guide · Terbaru",
+    en: {
+      text: "Comfortable and clean place. Good facilities — there's a fridge and a TV. Nice bathroom with a shower. Highly recommended for a stay in Solo.",
+      date: "April 2025",
+      highlight: "⭐ Local Guide · Recent",
+    },
   },
 ];
 
@@ -77,12 +108,13 @@ function GoogleLogo() {
 }
 
 export function TestimonialsSection() {
+  const { lang, t } = useLang();
   return (
     <section id="testimonials" className="py-24 bg-secondary/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          title="Yang Mereka Katakan"
-          subtitle="Ulasan Tamu — Google Maps"
+          title={t("Yang Mereka Katakan", "What Our Guests Say")}
+          subtitle={t("Ulasan Tamu — Google Maps", "Guest Reviews — Google Maps")}
         />
 
         {/* Aggregate rating */}
@@ -98,15 +130,15 @@ export function TestimonialsSection() {
             <div className="flex justify-center mt-2">
               <StarRating rating={5} />
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Dari 21+ ulasan Google Maps</p>
+            <p className="text-xs text-muted-foreground mt-2">{t("Dari 21+ ulasan Google Maps", "From 21+ Google Maps reviews")}</p>
           </div>
           <div className="w-px h-16 bg-border hidden sm:block" />
           <div className="text-center sm:text-left space-y-1">
             {[
-              { cat: "Kebersihan", score: "4.9", pct: "98%" },
-              { cat: "Lokasi",     score: "4.8", pct: "96%" },
-              { cat: "Komunikasi", score: "5.0", pct: "100%" },
-              { cat: "Fasilitas",  score: "4.9", pct: "98%" },
+              { cat: t("Kebersihan", "Cleanliness"),   score: "4.9", pct: "98%" },
+              { cat: t("Lokasi", "Location"),          score: "4.8", pct: "96%" },
+              { cat: t("Komunikasi", "Communication"), score: "5.0", pct: "100%" },
+              { cat: t("Fasilitas", "Facilities"),     score: "4.9", pct: "98%" },
             ].map(({ cat, score, pct }) => (
               <div key={cat} className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground w-24">{cat}</span>
@@ -118,6 +150,10 @@ export function TestimonialsSection() {
             ))}
           </div>
         </motion.div>
+
+        {lang === "en" && (
+          <p className="text-center text-xs text-muted-foreground -mt-8 mb-6">Reviews translated from Indonesian.</p>
+        )}
 
         {/* 2-column grid — rapih, kompak di mobile */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -138,7 +174,7 @@ export function TestimonialsSection() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-xs sm:text-sm leading-tight truncate">{t.name}</p>
-                  <p className="text-[10px] sm:text-xs text-muted-foreground">{t.date}</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground">{lang === "en" ? t.en.date : t.date}</p>
                 </div>
                 <div className="shrink-0 bg-secondary/60 rounded-full p-1 sm:px-1.5 sm:py-0.5 flex items-center gap-0.5">
                   <GoogleLogo />
@@ -151,10 +187,10 @@ export function TestimonialsSection() {
                 ))}
               </div>
               {/* Text */}
-              <p className="text-[11px] sm:text-xs leading-relaxed text-muted-foreground line-clamp-4">"{t.text}"</p>
+              <p className="text-[11px] sm:text-xs leading-relaxed text-muted-foreground line-clamp-4">"{lang === "en" ? t.en.text : t.text}"</p>
               {/* Highlight */}
               <div className="mt-2 inline-block bg-secondary text-[10px] sm:text-xs text-foreground/60 px-2 py-0.5 rounded-full font-medium">
-                {t.highlight}
+                {lang === "en" ? t.en.highlight : t.highlight}
               </div>
             </motion.div>
           ))}
@@ -169,7 +205,7 @@ export function TestimonialsSection() {
             className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
           >
             <GoogleLogo />
-            Lihat semua ulasan di Google Maps →
+            {t("Lihat semua ulasan di Google Maps →", "See all reviews on Google Maps →")}
           </a>
         </div>
       </div>

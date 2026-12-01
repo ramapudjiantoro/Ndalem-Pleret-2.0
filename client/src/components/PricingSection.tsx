@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { useUnits } from "@/hooks/use-units";
 import { computePricing } from "@shared/pricing";
 import { WHATSAPP_URL } from "@shared/contact";
+import { useLang, type Lang } from "@/lib/i18n";
 
 const FALLBACK_RATE = 600_000; // dipakai hanya saat /api/units belum selesai fetch
 
@@ -16,7 +17,8 @@ function fmtIDR(n: number) {
 // Bangun tier harga (per-malam, 1/2/3 minggu) dari satu harga dasar per malam.
 // Diskon dihitung via computePricing() — satu sumber kebenaran yang sama
 // dipakai server & booking form, jadi selalu konsisten dengan email & total tagihan.
-function buildTiers(pricePerNight: number) {
+function buildTiers(pricePerNight: number, lang: Lang) {
+  const en = lang === "en";
   const nightly = computePricing(pricePerNight, 1);
   const week1 = computePricing(pricePerNight, 7);
   const week2 = computePricing(pricePerNight, 14);
@@ -25,50 +27,50 @@ function buildTiers(pricePerNight: number) {
   return [
     {
       id: "nightly",
-      label: "Per Malam",
-      duration: "1–6 malam",
+      label: en ? "Per Night" : "Per Malam",
+      duration: en ? "1–6 nights" : "1–6 malam",
       normalTotal: null as number | null,
       finalTotal: null as number | null,
       perNight: nightly.pricePerNight,
       discount: null as number | null,
       savingsAmount: null as number | null,
-      note: "Tarif standar per malam",
+      note: en ? "Standard nightly rate" : "Tarif standar per malam",
       highlight: true,
     },
     {
       id: "week1",
-      label: "1 Minggu",
-      duration: "7 malam",
+      label: en ? "1 Week" : "1 Minggu",
+      duration: en ? "7 nights" : "7 malam",
       normalTotal: week1.baseSubtotal,
       finalTotal: week1.stayTotal,
       perNight: Math.round(week1.stayTotal / week1.nights),
       discount: week1.discountPct,
       savingsAmount: week1.discountAmount,
-      note: `Hemat ${week1.discountPct}% dari tarif normal`,
+      note: en ? `${week1.discountPct}% off the standard rate` : `Hemat ${week1.discountPct}% dari tarif normal`,
       highlight: false,
     },
     {
       id: "week2",
-      label: "2 Minggu",
-      duration: "14 malam",
+      label: en ? "2 Weeks" : "2 Minggu",
+      duration: en ? "14 nights" : "14 malam",
       normalTotal: week2.baseSubtotal,
       finalTotal: week2.stayTotal,
       perNight: Math.round(week2.stayTotal / week2.nights),
       discount: week2.discountPct,
       savingsAmount: week2.discountAmount,
-      note: `Hemat ${week2.discountPct}% dari tarif normal`,
+      note: en ? `${week2.discountPct}% off the standard rate` : `Hemat ${week2.discountPct}% dari tarif normal`,
       highlight: false,
     },
     {
       id: "week3",
-      label: "3 Minggu",
-      duration: "21 malam",
+      label: en ? "3 Weeks" : "3 Minggu",
+      duration: en ? "21 nights" : "21 malam",
       normalTotal: week3.baseSubtotal,
       finalTotal: week3.stayTotal,
       perNight: Math.round(week3.stayTotal / week3.nights),
       discount: week3.discountPct,
       savingsAmount: week3.discountAmount,
-      note: `Hemat ${week3.discountPct}% dari tarif normal`,
+      note: en ? `${week3.discountPct}% off the standard rate` : `Hemat ${week3.discountPct}% dari tarif normal`,
       highlight: false,
     },
   ];
@@ -81,19 +83,20 @@ interface PricingSectionProps {
 
 export function PricingSection({ onOpenBooking }: PricingSectionProps) {
   const { data: units = [] } = useUnits();
+  const { lang, t } = useLang();
   // Harga dasar diambil dari unit termurah — semua unit dipatok harga sama saat ini;
   // kalau nanti beda, tabel ini tetap konsisten menampilkan harga "mulai dari".
   const pricePerNight = units.length > 0
     ? Math.min(...units.map((u) => u.pricePerNight))
     : FALLBACK_RATE;
-  const TIERS = buildTiers(pricePerNight);
+  const TIERS = buildTiers(pricePerNight, lang);
 
   return (
     <section id="pricing" className="py-20 bg-background">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          title="Tarif Menginap"
-          subtitle="Harga Transparan · Tanpa Biaya Tersembunyi"
+          title={t("Tarif Menginap", "Room Rates")}
+          subtitle={t("Harga Transparan · Tanpa Biaya Tersembunyi", "Transparent Pricing · No Hidden Fees")}
         />
 
         {/* Anchor note */}
@@ -104,7 +107,11 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-center text-muted-foreground text-sm mb-10 -mt-2"
         >
-          Tarif berlaku untuk <strong className="text-foreground">satu unit penuh</strong> — privasi 100%, tidak berbagi dengan tamu lain.
+          {lang === "en" ? (
+            <>Rates are for <strong className="text-foreground">one entire unit</strong> — 100% privacy, never shared with other guests.</>
+          ) : (
+            <>Tarif berlaku untuk <strong className="text-foreground">satu unit penuh</strong> — privasi 100%, tidak berbagi dengan tamu lain.</>
+          )}
         </motion.p>
 
         {/* Tier cards */}
@@ -125,7 +132,7 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
               {/* "Terpopuler" badge */}
               {tier.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-amber-400 text-amber-900 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">
-                  Terpopuler
+                  {t("Terpopuler", "Most Popular")}
                 </div>
               )}
 
@@ -145,7 +152,7 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
                   <div className={`text-2xl sm:text-3xl font-bold font-display tabular-nums leading-none ${tier.highlight ? "text-white" : "text-primary"}`}>
                     {fmtIDR(pricePerNight)}
                   </div>
-                  <div className={`text-xs mt-1 ${tier.highlight ? "text-white/70" : "text-muted-foreground"}`}>per malam</div>
+                  <div className={`text-xs mt-1 ${tier.highlight ? "text-white/70" : "text-muted-foreground"}`}>{t("per malam", "per night")}</div>
                 </div>
               )}
 
@@ -155,7 +162,7 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
                   {/* Discount % badge — prominent red pill */}
                   <div className="mb-3 self-start inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-red-600 text-white shadow-sm">
                     <Check className="w-3 h-3" />
-                    Diskon {tier.discount}%
+                    {t(`Diskon ${tier.discount}%`, `${tier.discount}% Off`)}
                   </div>
 
                   {/* Per-night — HERO number */}
@@ -163,12 +170,12 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
                     {fmtIDR(tier.perNight)}
                   </div>
                   <div className={`text-xs mt-0.5 mb-3 ${tier.highlight ? "text-white/70" : "text-muted-foreground"}`}>
-                    / malam
+                    {t("/ malam", "/ night")}
                   </div>
 
                   {/* Total — de-emphasized footnote */}
                   <div className={`text-[11px] tabular-nums ${tier.highlight ? "text-white/50" : "text-muted-foreground/60"}`}>
-                    Total {tier.duration}:
+                    {t(`Total ${tier.duration}:`, `Total for ${tier.duration}:`)}
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className={`text-xs tabular-nums line-through ${tier.highlight ? "text-white/35" : "text-muted-foreground/40"}`}>
@@ -186,7 +193,7 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
                         ? "bg-white/15 text-white"
                         : "bg-green-50 text-green-700 border border-green-200"
                     }`}>
-                      Hemat {fmtIDR(tier.savingsAmount)}
+                      {t("Hemat", "Save")} {fmtIDR(tier.savingsAmount)}
                     </div>
                   )}
                 </div>
@@ -211,8 +218,10 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
           <div className="flex-1">
             <p className="font-semibold text-sm text-foreground mb-1">Extended Stay &amp; Long Stay</p>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">
-              Tersedia penawaran khusus untuk extended stay &amp; long stay (lebih dari 30 malam).
-              Silakan hubungi kami untuk informasi lebih lanjut.
+              {t(
+                "Tersedia penawaran khusus untuk extended stay & long stay (lebih dari 30 malam). Silakan hubungi kami untuk informasi lebih lanjut.",
+                "Special offers are available for extended & long stays (more than 30 nights). Please contact us for more details."
+              )}
             </p>
           </div>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="shrink-0">
@@ -222,7 +231,7 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
               className="rounded-full px-5 h-9 text-xs font-semibold border-primary/40 text-primary hover:bg-primary/5 gap-1.5"
             >
               <MessageCircle className="w-3.5 h-3.5" />
-              Hubungi Kami
+              {t("Hubungi Kami", "Contact Us")}
             </Button>
           </a>
         </motion.div>
@@ -236,14 +245,17 @@ export function PricingSection({ onOpenBooking }: PricingSectionProps) {
           className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-6 border-t border-border/50"
         >
           <p className="text-xs text-muted-foreground text-center sm:text-left">
-            + Deposit jaminan Rp 500.000 — dikembalikan setelah check-out &amp; pengecekan unit.
+            {t(
+              "+ Deposit jaminan Rp 500.000 — dikembalikan setelah check-out & pengecekan unit.",
+              "+ Rp 500.000 security deposit — refunded after check-out & unit inspection."
+            )}
           </p>
           <Button
             onClick={onOpenBooking}
             className="rounded-full px-6 h-10 text-sm font-semibold gap-2 shrink-0"
           >
             <Calendar className="w-4 h-4" />
-            Cek Ketersediaan & Pesan
+            {t("Cek Ketersediaan & Pesan", "Check Availability & Book")}
           </Button>
         </motion.div>
       </div>

@@ -1,21 +1,19 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { format, getDaysInMonth, addMonths, isBefore, isToday } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAllUnitsAvailability } from "@/hooks/use-availability";
 import { useUnits } from "@/hooks/use-units";
 import { SectionHeading } from "./SectionHeading";
-
-const DAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-const MONTHS_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+import { useLang, DAYS, MONTHS, nightsLabel } from "@/lib/i18n";
 
 function CalendarGrid({
   month, year, unavailableDates,
 }: {
   month: number; year: number; unavailableDates: string[];
 }) {
+  const { lang, t } = useLang();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const unavailSet = new Set(unavailableDates);
   const firstDay = new Date(year, month, 1).getDay();
@@ -28,7 +26,7 @@ function CalendarGrid({
   return (
     <div>
       <div className="grid grid-cols-7 mb-1">
-        {DAYS_ID.map((d) => (
+        {DAYS[lang].map((d) => (
           <div key={d} className="text-center text-xs text-muted-foreground py-1 font-medium">{d}</div>
         ))}
       </div>
@@ -44,7 +42,7 @@ function CalendarGrid({
           return (
             <div
               key={ds}
-              title={isUnavailable ? "Tidak tersedia" : isPast ? "" : "Tersedia"}
+              title={isUnavailable ? t("Tidak tersedia", "Unavailable") : isPast ? "" : t("Tersedia", "Available")}
               className={[
                 "h-8 rounded-md flex items-center justify-center text-xs font-medium transition-colors",
                 isPast && "text-muted-foreground/30",
@@ -68,6 +66,7 @@ interface AvailabilityCalendarProps {
 
 export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProps) {
   const { data: units = [] } = useUnits();
+  const { lang, t } = useLang();
   const unitIds = units.map((u) => u.id);
   const { data: availabilityMap = {}, isLoading } = useAllUnitsAvailability(unitIds);
 
@@ -96,14 +95,14 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
     <section id="availability" className="py-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          title="Cek Ketersediaan"
-          subtitle="Kalender Booking"
+          title={t("Cek Ketersediaan", "Check Availability")}
+          subtitle={t("Kalender Booking", "Booking Calendar")}
         />
 
         {/* Unit selector — pinned above calendar on all screen sizes */}
         {units.length > 0 && (
           <div className="mb-6">
-            <p className="text-sm font-semibold text-foreground mb-3">Pilih Unit:</p>
+            <p className="text-sm font-semibold text-foreground mb-3">{t("Pilih Unit:", "Choose a Unit:")}</p>
             <div className="flex flex-wrap gap-2">
               {units.map((unit, idx) => (
                 <button
@@ -138,39 +137,43 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
                   <Calendar className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Tersedia bulan ini</p>
+                  <p className="text-sm text-muted-foreground">{t("Tersedia bulan ini", "Available this month")}</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {isLoading ? "—" : `${availableCount} malam`}
+                    {isLoading ? "—" : nightsLabel(availableCount, lang)}
                   </p>
                 </div>
               </div>
               {availableCount <= 5 && availableCount > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800 font-medium dark:bg-amber-900/30 dark:border-amber-700/40 dark:text-amber-300">
-                  ⚠️ Hanya tersisa <strong>{availableCount} malam</strong> bulan ini — segera pesan!
+                  {lang === "en" ? (
+                    <>⚠️ Only <strong>{nightsLabel(availableCount, lang)}</strong> left this month — book soon!</>
+                  ) : (
+                    <>⚠️ Hanya tersisa <strong>{availableCount} malam</strong> bulan ini — segera pesan!</>
+                  )}
                 </div>
               )}
               {availableCount === 0 && !isLoading && (
                 <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700 font-medium dark:bg-red-900/30 dark:border-red-700/40 dark:text-red-300">
-                  Unit ini penuh bulan ini. Cek bulan berikutnya.
+                  {t("Unit ini penuh bulan ini. Cek bulan berikutnya.", "This unit is fully booked this month. Check next month.")}
                 </div>
               )}
             </div>
 
             {/* Legend */}
             <div className="bg-white dark:bg-card rounded-2xl border border-border/50 p-5 shadow-sm space-y-3">
-              <p className="text-sm font-semibold text-foreground">Keterangan:</p>
+              <p className="text-sm font-semibold text-foreground">{t("Keterangan:", "Legend:")}</p>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2.5">
                   <div className="w-6 h-6 rounded bg-green-50 border border-green-200 flex items-center justify-center text-xs text-green-700 dark:bg-green-900/30 dark:border-green-700/40 dark:text-green-400">12</div>
-                  <span className="text-muted-foreground">Tersedia — bisa dipesan</span>
+                  <span className="text-muted-foreground">{t("Tersedia — bisa dipesan", "Available — open for booking")}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <div className="w-6 h-6 rounded bg-red-100 flex items-center justify-center text-xs text-red-600 dark:bg-red-900/40 dark:text-red-400">12</div>
-                  <span className="text-muted-foreground">Sudah dipesan / tidak tersedia</span>
+                  <span className="text-muted-foreground">{t("Sudah dipesan / tidak tersedia", "Booked / unavailable")}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <div className="w-6 h-6 rounded flex items-center justify-center text-xs text-muted-foreground/40">12</div>
-                  <span className="text-muted-foreground">Tanggal sudah lewat</span>
+                  <span className="text-muted-foreground">{t("Tanggal sudah lewat", "Past date")}</span>
                 </div>
               </div>
             </div>
@@ -180,7 +183,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
               className="w-full rounded-xl h-12 font-semibold text-base shadow-lg"
               onClick={() => onOpenBooking(selectedUnit?.id)}
             >
-              Pesan {selectedUnit?.name.replace(" — Ndalem Pleret", "") ?? "Unit"} Sekarang
+              {t("Pesan", "Book")} {selectedUnit?.name.replace(" — Ndalem Pleret", "") ?? "Unit"} {t("Sekarang", "Now")}
             </Button>
           </motion.div>
 
@@ -203,7 +206,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <h3 className="text-lg font-bold font-display">
-                  {MONTHS_ID[viewMonth.getMonth()]} {viewMonth.getFullYear()}
+                  {MONTHS[lang][viewMonth.getMonth()]} {viewMonth.getFullYear()}
                 </h3>
                 <button
                   onClick={() => setViewMonth((m) => addMonths(m, 1))}
@@ -215,7 +218,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
 
               {isLoading ? (
                 <div className="h-48 flex items-center justify-center text-muted-foreground text-sm">
-                  Memuat kalender...
+                  {t("Memuat kalender...", "Loading calendar...")}
                 </div>
               ) : (
                 <CalendarGrid
@@ -227,7 +230,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
 
               {/* Next month preview */}
               <div className="mt-8 pt-6 border-t border-border/40">
-                <p className="text-xs text-muted-foreground mb-4 font-medium uppercase tracking-wider">Bulan Berikutnya</p>
+                <p className="text-xs text-muted-foreground mb-4 font-medium uppercase tracking-wider">{t("Bulan Berikutnya", "Next Month")}</p>
                 <CalendarGrid
                   month={addMonths(viewMonth, 1).getMonth()}
                   year={addMonths(viewMonth, 1).getFullYear()}

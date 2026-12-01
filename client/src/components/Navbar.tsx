@@ -5,24 +5,27 @@ import { Menu, X, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLang } from "@/lib/i18n";
 
 interface NavbarProps {
   onOpenBooking?: () => void;
 }
 
 const NAV_ITEMS = [
-  { name: "Tentang", to: "about" },
-  { name: "Unit", to: "units" },
-  { name: "Harga", to: "pricing" },
-  { name: "Fasilitas", to: "facilities" },
-  { name: "Ketersediaan", to: "availability" },
-  { name: "FAQ", to: "faq" },
-  { name: "Lokasi", to: "location" },
+  { name: "Tentang", en: "About", to: "about" },
+  { name: "Unit", en: "Units", to: "units" },
+  { name: "Harga", en: "Rates", to: "pricing" },
+  { name: "Fasilitas", en: "Facilities", to: "facilities" },
+  { name: "Ketersediaan", en: "Availability", to: "availability" },
+  { name: "FAQ", en: "FAQ", to: "faq" },
+  { name: "Lokasi", en: "Location", to: "location" },
 ];
 
 export function Navbar({ onOpenBooking }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -57,7 +60,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center space-x-6 gap-1">
+          <div className="hidden md:flex items-center space-x-4 xl:space-x-6 gap-1">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.name}
@@ -68,12 +71,18 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                   !isScrolled && "hover:text-white/80"
                 )}
               >
-                {item.name}
+                {t(item.name, item.en)}
               </Link>
             ))}
-            <ThemeToggle
-              className={cn(solidNav ? "" : "text-white hover:bg-white/20 hover:text-white")}
-            />
+            {/* Ganti bahasa + dark mode dikelompokkan agar tidak menambah jarak antar-menu */}
+            <div className="flex items-center">
+              <LanguageToggle
+                className={cn(solidNav ? "" : "text-white hover:bg-white/20 hover:text-white")}
+              />
+              <ThemeToggle
+                className={cn(solidNav ? "" : "text-white hover:bg-white/20 hover:text-white")}
+              />
+            </div>
             <Button
               onClick={onOpenBooking}
               variant={solidNav ? "default" : "secondary"}
@@ -83,12 +92,15 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
               )}
             >
               <Calendar className="w-4 h-4 mr-2" />
-              Pesan Sekarang
+              {t("Pesan Sekarang", "Book Now")}
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-1">
+            <LanguageToggle
+              className={cn(solidNav ? "" : "text-white hover:bg-white/20 hover:text-white")}
+            />
             <ThemeToggle
               className={cn(solidNav ? "" : "text-white hover:bg-white/20 hover:text-white")}
             />
@@ -131,7 +143,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="block text-foreground font-medium py-2.5 px-4 hover:bg-secondary/70 dark:hover:bg-secondary/30 rounded-xl transition-colors cursor-pointer text-sm"
                   >
-                    {item.name}
+                    {t(item.name, item.en)}
                   </Link>
                 </motion.div>
               ))}
@@ -146,7 +158,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                   onClick={() => { setIsMobileMenuOpen(false); onOpenBooking?.(); }}
                 >
                   <Calendar className="w-4 h-4 mr-2" />
-                  Pesan Sekarang
+                  {t("Pesan Sekarang", "Book Now")}
                 </Button>
               </motion.div>
             </div>

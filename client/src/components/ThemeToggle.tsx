@@ -1,6 +1,7 @@
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n";
 
 interface ThemeToggleProps {
   className?: string;
@@ -10,6 +11,7 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ className, variant = "icon" }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
+  const { t } = useLang();
   const isDark = theme === "dark";
 
   const toggle = () => setTheme(isDark ? "light" : "dark");
@@ -26,7 +28,7 @@ export function ThemeToggle({ className, variant = "icon" }: ThemeToggleProps) {
         )}
       >
         {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        {isDark ? "Terang" : "Gelap"}
+        {isDark ? t("Terang", "Light") : t("Gelap", "Dark")}
       </button>
     );
   }
