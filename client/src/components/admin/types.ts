@@ -1,4 +1,4 @@
-import { computePricing } from "@shared/pricing";
+import { bookedPricePerNight, computePricing } from "@shared/pricing";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export interface Booking {
@@ -13,7 +13,7 @@ export interface Unit { id: number; name: string; slug: string; pricePerNight: n
 
 // Harga total yang DIBAYAR customer (kamar setelah diskon + deposit) — satu sumber: shared/pricing.
 export function grandTotalOf(b: { pricePerNight?: number; totalPrice: number; nights: number }): number {
-  const ppn = b.pricePerNight ?? (b.nights > 0 ? Math.round(b.totalPrice / b.nights) : 0);
+  const ppn = b.pricePerNight ?? bookedPricePerNight(b);
   return computePricing(ppn, b.nights).grandTotal;
 }
 

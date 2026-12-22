@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatIDR } from "@shared/format";
-import { computePricing } from "@shared/pricing";
+import { bookedPricePerNight, computePricing } from "@shared/pricing";
 import { Booking, STATUS_COLORS, PAYMENT_COLORS, STATUS_LABELS, PAYMENT_LABELS } from "./types";
 import { adminFetch } from "./api";
 
@@ -24,7 +24,7 @@ export function BookingRow({ booking, token, onRefresh }: { booking: Booking; to
   });
   const [dateAvailability, setDateAvailability] = useState<"idle" | "checking" | "available" | "conflict">("idle");
 
-  const pricePerNight = booking.pricePerNight ?? (booking.nights > 0 ? Math.round(booking.totalPrice / booking.nights) : 600_000);
+  const pricePerNight = booking.pricePerNight ?? bookedPricePerNight(booking);
   const bookingGrand = computePricing(pricePerNight, booking.nights).grandTotal;
   const draftNights = (() => {
     const d1 = new Date(dateDraft.checkIn + "T12:00:00Z");

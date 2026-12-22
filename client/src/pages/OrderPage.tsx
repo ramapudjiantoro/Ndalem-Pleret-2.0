@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatIDR } from "@shared/format";
-import { computePricing } from "@shared/pricing";
+import { bookedPricePerNight, computePricing } from "@shared/pricing";
 import { WHATSAPP_NUMBER } from "@shared/contact";
 import { useLang, nightsLabel, discountLabelFor } from "@/lib/i18n";
 
@@ -132,7 +132,7 @@ export default function OrderPage() {
   }
 
   // Harga: SATU sumber kebenaran dari shared/pricing (sama dgn date-picker & server).
-  const ppn = order ? (order.pricePerNight ?? (order.nights > 0 ? Math.round(order.totalPrice / order.nights) : 0)) : 0;
+  const ppn = order ? (order.pricePerNight ?? bookedPricePerNight(order)) : 0;
   const pricing = order ? computePricing(ppn, order.nights) : null;
   const discountPct = pricing?.discountPct ?? 0;
 

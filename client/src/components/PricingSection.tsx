@@ -2,16 +2,14 @@ import { motion } from "framer-motion";
 import { Calendar, MessageCircle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/SectionHeading";
-import { useUnits } from "@/hooks/use-units";
+import { useStartingPrice } from "@/hooks/use-units";
 import { computePricing } from "@shared/pricing";
 import { WHATSAPP_URL } from "@shared/contact";
 import { useLang, type Lang } from "@/lib/i18n";
 
-const FALLBACK_RATE = 600_000; // dipakai hanya saat /api/units belum selesai fetch
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function fmtIDR(n: number) {
-  return "Rp " + n.toLocaleString("id-ID");
+  return n > 0 ? "Rp " + n.toLocaleString("id-ID") : "Rp …"; // 0 = harga belum termuat
 }
 
 // Bangun tier harga (per-malam, 1/2/3 minggu) dari satu harga dasar per malam.
@@ -82,13 +80,10 @@ interface PricingSectionProps {
 }
 
 export function PricingSection({ onOpenBooking }: PricingSectionProps) {
-  const { data: units = [] } = useUnits();
   const { lang, t } = useLang();
   // Harga dasar diambil dari unit termurah — semua unit dipatok harga sama saat ini;
   // kalau nanti beda, tabel ini tetap konsisten menampilkan harga "mulai dari".
-  const pricePerNight = units.length > 0
-    ? Math.min(...units.map((u) => u.pricePerNight))
-    : FALLBACK_RATE;
+  const pricePerNight = useStartingPrice() ?? 0;
   const TIERS = buildTiers(pricePerNight, lang);
 
   return (

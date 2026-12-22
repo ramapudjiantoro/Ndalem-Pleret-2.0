@@ -3,12 +3,20 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
+import { useStartingPrice } from "@/hooks/use-units";
+import { formatIDR } from "@shared/format";
 import { WHATSAPP_URL } from "@shared/contact";
 import { useLang } from "@/lib/i18n";
 
 interface FAQItem {
   q: string;
   a: string | React.ReactNode;
+}
+
+// Harga termurah saat ini, langsung dari database (tab "Harga" di admin).
+function StartingPrice() {
+  const price = useStartingPrice();
+  return <>{price === undefined ? "Rp …" : formatIDR(price)}</>;
 }
 
 const FAQS: FAQItem[] = [
@@ -72,7 +80,7 @@ const FAQS: FAQItem[] = [
     q: "Berapa harga menginap di Ndalem Pleret?",
     a: (
       <div className="space-y-2">
-        <p>Harga mulai dari <strong className="text-foreground">Rp600.000 / malam</strong>.</p>
+        <p>Harga mulai dari <strong className="text-foreground"><StartingPrice /> / malam</strong>.</p>
         <p>Tersedia harga spesial untuk menginap mingguan dan bulanan — silakan hubungi kami langsung untuk penawaran terbaik.</p>
         <p className="text-sm text-muted-foreground/80">Harga dapat berbeda pada periode high season, hari raya, atau akhir pekan panjang.</p>
       </div>
@@ -151,7 +159,7 @@ const FAQS: FAQItem[] = [
     q: "Kenapa memilih Ndalem Pleret dibanding hotel?",
     a: (
       <div className="space-y-3">
-        <p>Dengan harga yang dimulai dari Rp600.000/malam, Anda mendapatkan <strong className="text-foreground">satu rumah penuh</strong> — bukan satu kamar. Ini berarti:</p>
+        <p>Dengan harga yang dimulai dari <StartingPrice />/malam, Anda mendapatkan <strong className="text-foreground">satu rumah penuh</strong> — bukan satu kamar. Ini berarti:</p>
         <ul className="space-y-1.5 text-sm">
           {[
             "Privasi total — tidak ada tamu lain di dalam rumah yang sama",
@@ -234,7 +242,7 @@ const FAQS_EN: FAQItem[] = [
     q: "How much does it cost to stay at Ndalem Pleret?",
     a: (
       <div className="space-y-2">
-        <p>Rates start from <strong className="text-foreground">Rp600.000 / night</strong>.</p>
+        <p>Rates start from <strong className="text-foreground"><StartingPrice /> / night</strong>.</p>
         <p>Special rates are available for weekly and monthly stays — please contact us directly for the best offer.</p>
         <p className="text-sm text-muted-foreground/80">Rates may vary during high season, public holidays, or long weekends.</p>
       </div>
@@ -313,7 +321,7 @@ const FAQS_EN: FAQItem[] = [
     q: "Why choose Ndalem Pleret over a hotel?",
     a: (
       <div className="space-y-3">
-        <p>Starting from Rp600.000/night, you get <strong className="text-foreground">an entire house</strong> — not just a room. That means:</p>
+        <p>Starting from <StartingPrice />/night, you get <strong className="text-foreground">an entire house</strong> — not just a room. That means:</p>
         <ul className="space-y-1.5 text-sm">
           {[
             "Total privacy — no other guests in the same house",
@@ -377,6 +385,8 @@ function FAQItem({ item, isOpen, onToggle }: {
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const { lang, t } = useLang();
+  const price = useStartingPrice();
+  const startingPrice = price === undefined ? "Rp …" : formatIDR(price);
   const faqs = lang === "en" ? FAQS_EN : FAQS;
 
   function toggle(i: number) {
@@ -426,14 +436,14 @@ export function FAQSection() {
                   "✓  Sewa per rumah — privasi 100%",
                   "✓  4–6 orang per unit",
                   "✓  Check-in 14.00 · Check-out 12.00",
-                  "✓  Mulai Rp600.000 / malam",
+                  `✓  Mulai ${startingPrice} / malam`,
                   "✓  Deposit Rp500.000 (refundable)",
                   "✓  Tersedia sewa mingguan & bulanan",
                 ], [
                   "✓  Whole-house rental — 100% privacy",
                   "✓  4–6 guests per unit",
                   "✓  Check-in 2 PM · Check-out 12 PM",
-                  "✓  From Rp600.000 / night",
+                  `✓  From ${startingPrice} / night`,
                   "✓  Rp500.000 deposit (refundable)",
                   "✓  Weekly & monthly stays available",
                 ]).map((item) => (

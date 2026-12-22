@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { computePricing } from "@shared/pricing";
+import { bookedPricePerNight, computePricing } from "@shared/pricing";
 import { formatIDR } from "@shared/format";
 import { WHATSAPP_NUMBER, WHATSAPP_URL } from "@shared/contact";
 
@@ -50,7 +50,7 @@ function buildReceiptHtml(data: {
   guestCount: number;
 }): string {
   const { bookingRef, guestName, unitName, checkIn, checkOut, nights, totalPrice, guestCount } = data;
-  const ppn = data.pricePerNight ?? (nights > 0 ? Math.round(totalPrice / nights) : 0);
+  const ppn = data.pricePerNight ?? bookedPricePerNight({ totalPrice, nights });
   const p = computePricing(ppn, nights);
   const deposit = p.deposit;
   const grandTotal = p.grandTotal;
@@ -210,7 +210,7 @@ function buildConfirmationHtml(data: {
   guestCount: number;
 }): string {
   const { bookingRef, guestName, unitName, checkIn, checkOut, nights, totalPrice, guestCount } = data;
-  const ppn = data.pricePerNight ?? (nights > 0 ? Math.round(totalPrice / nights) : 0);
+  const ppn = data.pricePerNight ?? bookedPricePerNight({ totalPrice, nights });
   const p = computePricing(ppn, nights);
   const deposit = p.deposit;
   const roomTotal = p.stayTotal;

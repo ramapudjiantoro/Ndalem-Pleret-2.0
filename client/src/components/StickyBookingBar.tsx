@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/PriceDisplay";
+import { useStartingPrice } from "@/hooks/use-units";
 import { useLang } from "@/lib/i18n";
 
 interface StickyBookingBarProps {
@@ -10,6 +11,7 @@ interface StickyBookingBarProps {
 }
 
 export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
+  const startingPrice = useStartingPrice();
   const [visible, setVisible] = useState(false);
   const { t } = useLang();
 
@@ -36,7 +38,7 @@ export function StickyBookingBar({ onOpenBooking }: StickyBookingBarProps) {
             <div className="flex-1">
               <p className="text-xs text-muted-foreground">{t("Mulai dari", "Starting from")}</p>
               <div className="flex items-end gap-1">
-                <PriceDisplay currentPrice={600_000} size="sm" />
+                <PriceDisplay currentPrice={startingPrice} size="sm" />
                 <span className="text-xs text-muted-foreground pb-0.5">{t("/malam", "/night")}</span>
               </div>
             </div>

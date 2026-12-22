@@ -5,7 +5,8 @@ import { formatIDR } from "@shared/format";
 const ORIGINAL_PRICE = 850_000;
 
 interface PriceDisplayProps {
-  currentPrice: number;
+  /** undefined = harga belum termuat dari server */
+  currentPrice: number | undefined;
   originalPrice?: number;
   /** "dark" = teks putih (untuk background gelap/primary)
    *  "light" = teks primary (untuk background terang) */
@@ -47,14 +48,14 @@ export function PriceDisplay({
 
   return (
     <div className={className}>
-      {/* Harga asli dicoret */}
-      <div
+      {/* Harga asli dicoret — hanya kalau memang lebih mahal dari harga sekarang */}
+      {currentPrice !== undefined && originalPrice > currentPrice && <div
         className={`leading-none mb-0.5 line-through tabular-nums ${s.orig} ${
           isDark ? "text-white/50" : "text-muted-foreground/70"
         }`}
       >
         {formatIDR(originalPrice)}
-      </div>
+      </div>}
 
       {/* Harga sekarang — berkedut */}
       <motion.div
@@ -64,7 +65,7 @@ export function PriceDisplay({
         animate={pop.animate}
         transition={pop.transition}
       >
-        {formatIDR(currentPrice)}
+        {currentPrice === undefined ? "Rp …" : formatIDR(currentPrice)}
       </motion.div>
     </div>
   );

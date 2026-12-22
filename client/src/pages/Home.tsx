@@ -373,8 +373,8 @@ export default function Home() {
             {(() => {
               const UNIT_PHOTOS = [heroImg, tengahFrontImg];
               const STATIC_UNITS = [
-                { name: "Ndalem Belakang", price: 600000 },
-                { name: "Ndalem Tengah", price: 600000 },
+                { name: "Ndalem Belakang", price: undefined },
+                { name: "Ndalem Tengah", price: undefined },
               ];
 
               const cardItems = units.length === 0

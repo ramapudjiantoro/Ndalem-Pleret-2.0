@@ -14,6 +14,16 @@ export function getDiscount(nights: number): { pct: number; label: string } {
   return { pct: 0, label: "" };
 }
 
+// Tarif/malam yang DISEPAKATI saat booking dibuat, diturunkan dari total tersimpan
+// (totalPrice = harga kamar setelah diskon, tanpa deposit). Untuk booking yang sudah
+// ada SELALU pakai ini, jangan units.pricePerNight: harga unit bisa berubah kapan saja
+// dan tidak boleh mengubah tagihan tamu yang sudah memesan.
+export function bookedPricePerNight(b: { totalPrice: number; nights: number }): number {
+  if (b.nights <= 0) return 0;
+  const { pct } = getDiscount(b.nights);
+  return Math.round(b.totalPrice / (1 - pct / 100) / b.nights);
+}
+
 export interface Pricing {
   pricePerNight: number;
   nights: number;

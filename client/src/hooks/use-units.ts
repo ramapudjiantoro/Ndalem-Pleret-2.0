@@ -19,6 +19,15 @@ export function useUnits() {
       if (!res.ok) throw new Error("Failed to fetch units");
       return res.json();
     },
-    staleTime: 1000 * 60 * 10,
+    // Harga bisa diubah admin kapan saja — jangan simpan lama di browser tamu.
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
   });
+}
+
+// Harga "mulai dari" = unit termurah. undefined selama harga belum termuat;
+// jangan diganti angka cadangan, nanti tamu melihat harga yang salah.
+export function useStartingPrice(): number | undefined {
+  const { data: units = [] } = useUnits();
+  return units.length > 0 ? Math.min(...units.map((u) => u.pricePerNight)) : undefined;
 }

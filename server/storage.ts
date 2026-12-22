@@ -1,3 +1,4 @@
+import { bookedPricePerNight } from "@shared/pricing";
 import { db as rawDb } from "./db";
 import { eq, and, gt, gte, lt, lte, ne, inArray } from "drizzle-orm";
 
@@ -125,7 +126,8 @@ export class DatabaseStorage implements IStorage {
 
   // ── Units ──────────────────────────────────────────────────────────────────
   async listUnits(): Promise<Unit[]> {
-    return db.select().from(units).where(eq(units.isActive, true));
+    // Urutan wajib tetap: beranda memasangkan foto & detail berdasarkan urutan unit.
+    return db.select().from(units).where(eq(units.isActive, true)).orderBy(units.id);
   }
 
   async getUnit(id: number): Promise<Unit | undefined> {
@@ -310,7 +312,6 @@ export class DatabaseStorage implements IStorage {
         adminNotes: bookings.adminNotes,
         createdAt: bookings.createdAt,
         unitName: units.name,
-        pricePerNight: units.pricePerNight,
       })
       .from(bookings)
       .leftJoin(units, eq(bookings.unitId, units.id))
@@ -319,7 +320,7 @@ export class DatabaseStorage implements IStorage {
     return rows.map((r) => ({
       ...r,
       unitName: r.unitName ?? "Unknown Unit",
-      pricePerNight: r.pricePerNight ?? (r.nights > 0 ? Math.round(r.totalPrice / r.nights) : 0),
+      pricePerNight: bookedPricePerNight(r),
     }));
   }
 

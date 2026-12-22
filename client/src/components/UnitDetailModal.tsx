@@ -4,6 +4,7 @@ import { X, ChevronLeft, ChevronRight, BedDouble, Users, Wifi, Wind, Tv, ChefHat
 import { Button } from "@/components/ui/button";
 import { formatIDR } from "@shared/format";
 import { PriceDisplay } from "@/components/PriceDisplay";
+import { useUnits } from "@/hooks/use-units";
 import { useLang, type Lang } from "@/lib/i18n";
 
 interface UnitDetail {
@@ -12,7 +13,6 @@ interface UnitDetail {
   name: string;
   tagline: string;
   description: string;
-  pricePerNight: number;
   maxGuests: number;
   bedrooms: number;
   photos: { src: string; caption: string }[];
@@ -28,7 +28,6 @@ const UNIT_DETAILS: UnitDetail[] = [
     tagline: "Rumah dengan view sawah yang menenangkan",
     description:
       "Ndalem Belakang adalah rumah 2 lantai dengan nuansa tenang dan pemandangan sawah yang khas. Dilengkapi 2 kamar tidur, ruang keluarga luas, dapur lengkap, dan area parkir. Cocok untuk keluarga atau rombongan yang ingin merasakan ketenangan di pinggir kota Solo.",
-    pricePerNight: 600000,
     maxGuests: 6,
     bedrooms: 2,
     photos: [
@@ -72,7 +71,6 @@ const UNIT_DETAILS: UnitDetail[] = [
     tagline: "Rumah hangat dengan fasilitas modern lengkap",
     description:
       "Ndalem Tengah menghadirkan nuansa rumah yang hangat dengan sentuhan modern. Rumah 2 lantai ini dilengkapi 2 kamar tidur, ruang keluarga nyaman, meja makan, dapur, dan kamar mandi atas-bawah. Ideal untuk keluarga yang ingin merasakan kenyamanan penuh di Solo.",
-    pricePerNight: 600000,
     maxGuests: 6,
     bedrooms: 2,
     photos: [
@@ -175,9 +173,12 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
   const [photoIdx, setPhotoIdx] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const { lang, t } = useLang();
+  const { data: units = [] } = useUnits();
 
   if (!slug) return null;
   const unit = getUnitDetail(slug, lang);
+  // Harga selalu dari database (tab "Harga" di admin), bukan dari UNIT_DETAILS.
+  const pricePerNight = units.find((u) => u.id === unit.id)?.pricePerNight;
   const photos = unit.photos;
 
   function prev() { setPhotoIdx((i) => (i - 1 + photos.length) % photos.length); }
@@ -261,7 +262,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
                   <p className="text-muted-foreground text-sm mt-0.5">{unit.tagline}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <PriceDisplay currentPrice={unit.pricePerNight} size="lg" className="text-right" />
+                  <PriceDisplay currentPrice={pricePerNight} size="lg" className="text-right" />
                   <div className="text-xs text-muted-foreground mt-0.5">{t("/malam", "/night")}</div>
                 </div>
               </div>
@@ -308,7 +309,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
               <div>
                 <p className="text-xs text-muted-foreground">{t("Harga per malam", "Price per night")}</p>
                 <p className="font-bold text-lg text-primary leading-tight">
-                  {formatIDR(unit.pricePerNight)}
+                  {pricePerNight === undefined ? "Rp …" : formatIDR(pricePerNight)}
                 </p>
               </div>
               <p className="text-xs text-muted-foreground text-right">+ deposit<br/>Rp500.000</p>

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { insertBookingSchema, insertInquirySchema } from "@shared/schema";
-import { computePricing } from "@shared/pricing";
+import { bookedPricePerNight, computePricing } from "@shared/pricing";
 import { sendBookingReceived, sendBookingConfirmation, verifyEmailConfig } from "./email";
 import { createBookingCalendarEvents, deleteBookingCalendarEvents } from "./calendar";
 import { sendPushToAll, initPush, isPushReady, getPublicKey } from "./push";
@@ -191,14 +191,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return res.status(404).json({ message: "Booking tidak ditemukan" });
     }
 
-    // Also fetch unit name + price (untuk breakdown harga di OrderPage).
+    // Nama unit + tarif yang disepakati (untuk breakdown harga di OrderPage).
     // adminNotes = catatan internal admin — jangan ikut ke halaman publik.
     const unit = await storage.getUnit(booking.unitId);
     const { adminNotes: _internal, ...publicBooking } = booking;
     res.json({
       ...publicBooking,
       unitName: unit?.name ?? "Unknown Unit",
-      pricePerNight: unit?.pricePerNight ?? (booking.nights > 0 ? Math.round(booking.totalPrice / booking.nights) : 0),
+      pricePerNight: bookedPricePerNight(booking),
     });
   });
 
@@ -332,9 +332,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!available) {
         return res.status(409).json({ message: "Tanggal bentrok dengan booking atau pemblokiran lain" });
       }
-      const unit = await storage.getUnit(booking.unitId);
-      const ppn = unit?.pricePerNight ?? Math.round(booking.totalPrice / booking.nights);
-      const pricing = computePricing(ppn, nights);
+      // Ubah tanggal tetap memakai tarif yang disepakati saat booking dibuat.
+      const pricing = computePricing(bookedPricePerNight(booking), nights);
       updated = await storage.updateBookingDates(id, checkIn, checkOut, nights, pricing.stayTotal);
     }
     if (!updated) {
@@ -357,7 +356,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           checkOut: updated.checkOut,
           nights: updated.nights,
           totalPrice: updated.totalPrice,
-          pricePerNight: unit?.pricePerNight ?? 0,
+          pricePerNight: bookedPricePerNight(updated),
           guestCount: updated.guestCount,
         }).catch((err) => console.error("❌ Confirmation email failed:", err?.message ?? err)),
 

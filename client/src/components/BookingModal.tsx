@@ -10,7 +10,7 @@ import { formatIDR } from "@shared/format";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { useAvailability } from "@/hooks/use-availability";
 import { useQueryClient } from "@tanstack/react-query";
-import { computePricing, DEPOSIT } from "@shared/pricing";
+import { bookedPricePerNight, computePricing, DEPOSIT } from "@shared/pricing";
 import { WHATSAPP_NUMBER } from "@shared/contact";
 import { useLang, DAYS, MONTHS, nightsLabel, discountLabelFor } from "@/lib/i18n";
 
@@ -136,15 +136,21 @@ export function BookingModal({ isOpen, onClose, preselectedUnitId }: BookingModa
   const selectedUnit = units.find((u) => u.id === selectedUnitId) ?? null;
   const nights = checkIn && checkOut ? differenceInCalendarDays(checkOut, checkIn) : 0;
 
+  // Setelah booking tersimpan, tagihan QRIS mengikuti angka yang dicatat server.
+  const pricePerNight = step === 3 && bookingResult
+    ? bookedPricePerNight(bookingResult)
+    : selectedUnit?.pricePerNight ?? 0;
+
   // ── Pricing with discount (stayTotal = tarif menginap setelah diskon) ────────
   const { baseSubtotal, discountPct, discountLabel: discountLabelId, discountAmount, stayTotal, grandTotal: total } =
-    computePricing(selectedUnit?.pricePerNight ?? 0, nights);
+    computePricing(pricePerNight, nights);
   const discountLabel = discountLabelFor(nights, discountLabelId, lang);
   const nightsText = nightsLabel(nights, lang);
 
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
+      queryClient.invalidateQueries({ queryKey: ["units"] }); // pastikan harga terbaru
       setStep(1);
       setSelectedUnitId(preselectedUnitId ?? null);
       setCheckIn(null); setCheckOut(null);
@@ -547,7 +553,7 @@ export function BookingModal({ isOpen, onClose, preselectedUnitId }: BookingModa
                   <div className="border-t border-border/40 pt-2.5 space-y-2">
                     {/* Base rate line */}
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">{formatIDR(selectedUnit?.pricePerNight ?? 0)} × {nightsText}</span>
+                      <span className="text-muted-foreground">{formatIDR(pricePerNight)} × {nightsText}</span>
                       <span className={discountPct > 0 ? "line-through text-muted-foreground/50" : ""}>
                         {formatIDR(baseSubtotal)}
                       </span>
