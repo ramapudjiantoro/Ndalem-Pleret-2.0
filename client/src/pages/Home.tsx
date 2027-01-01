@@ -15,6 +15,7 @@ import { FAQSection } from "@/components/FAQSection";
 import { PricingSection } from "@/components/PricingSection";
 import { StickyBookingBar, FloatingBookingButton } from "@/components/StickyBookingBar";
 import { UnitDetailModal } from "@/components/UnitDetailModal";
+import { LeasedStamp, availableAgainLabel } from "@/components/LeasedStamp";
 import { Button } from "@/components/ui/button";
 import { useUnits } from "@/hooks/use-units";
 import { formatIDR } from "@shared/format";
@@ -126,6 +127,7 @@ export default function Home() {
   const [detailSlug, setDetailSlug] = useState<"belakang" | "tengah" | null>(null);
   const { data: units = [] } = useUnits();
   const { lang, t } = useLang();
+  const openUnitCount = units.length === 0 ? 2 : units.filter((u) => !u.leasedUntil).length;
 
   function openBooking(unitId?: number) {
     setPreselectedUnit(unitId ?? null);
@@ -364,7 +366,7 @@ export default function Home() {
             viewport={{ once: true }} transition={{ duration: 0.6 }}
             className="text-center mb-10"
           >
-            <p className="text-white/60 uppercase tracking-widest text-xs font-semibold mb-3">{t("2 Unit Tersedia", "2 Units Available")}</p>
+            <p className="text-white/60 uppercase tracking-widest text-xs font-semibold mb-3">{t(`${openUnitCount} Unit Tersedia`, `${openUnitCount} ${openUnitCount === 1 ? "Unit" : "Units"} Available`)}</p>
             <h2 className="text-3xl md:text-5xl font-display font-bold text-white">{t("Pilih Unit Anda", "Choose Your Unit")}</h2>
             <div className="w-12 h-0.5 bg-white/40 mx-auto mt-5" />
           </motion.div>
@@ -378,8 +380,8 @@ export default function Home() {
               ];
 
               const cardItems = units.length === 0
-                ? STATIC_UNITS.map((u, i) => ({ id: null, index: i, name: u.name, price: u.price }))
-                : units.map((u, i) => ({ id: u.id, index: i, name: u.name, price: u.pricePerNight }));
+                ? STATIC_UNITS.map((u, i) => ({ id: null, index: i, name: u.name, price: u.price, leasedUntil: null }))
+                : units.map((u, i) => ({ id: u.id, index: i, name: u.name, price: u.pricePerNight, leasedUntil: u.leasedUntil }));
 
               return cardItems.map((u) => (
                 <motion.div key={u.index} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: u.index * 0.1 }}
@@ -390,13 +392,14 @@ export default function Home() {
                   <div className="relative h-32 sm:h-48 overflow-hidden">
                     <img src={UNIT_PHOTOS[u.index]} alt={u.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                    {u.leasedUntil && <LeasedStamp />}
                     <div className="absolute bottom-2 left-3 text-white font-bold font-display text-sm leading-tight">{u.name}</div>
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    {/* Hover overlay — tidak dipakai saat dikontrak agar tidak menutupi cap */}
+                    {!u.leasedUntil && <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                       <span className="bg-white/90 text-primary font-semibold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                         <Search className="w-3.5 h-3.5" /> {t("Lihat Detail & Foto", "View Details & Photos")}
                       </span>
-                    </div>
+                    </div>}
                   </div>
                   {/* Info compact */}
                   <div className="p-3 sm:p-5">
@@ -413,6 +416,9 @@ export default function Home() {
                         <PriceDisplay currentPrice={u.price} variant="dark" size="sm" />
                         <span className="text-white/50 text-xs leading-none pb-0.5">{t("/mlm", "/night")}</span>
                       </div>
+                      {u.leasedUntil && (
+                        <p className="text-xs font-semibold text-red-300 mb-2">{availableAgainLabel(u.leasedUntil, lang)}</p>
+                      )}
                       <div className="flex gap-1.5">
                         <Button variant="outline" size="sm"
                           onClick={(e) => { e.stopPropagation(); openDetail(u.index); }}
@@ -420,6 +426,7 @@ export default function Home() {
                           {t("Detail", "Details")}
                         </Button>
                         <Button size="sm"
+                          disabled={!!u.leasedUntil}
                           onClick={(e) => { e.stopPropagation(); openBooking(u.id ?? undefined); }}
                           className="flex-1 rounded-lg text-xs h-8 bg-white text-primary hover:bg-white/90 font-bold px-2">
                           {t("Pesan", "Book")}

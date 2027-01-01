@@ -9,6 +9,8 @@ export interface Unit {
   maxGuests: number;
   bedrooms: number;
   isActive: boolean;
+  /** Tanggal terakhir sewa jangka panjang yang sedang berjalan, null bila tidak dikontrak */
+  leasedUntil: string | null;
 }
 
 export function useUnits() {
@@ -25,9 +27,11 @@ export function useUnits() {
   });
 }
 
-// Harga "mulai dari" = unit termurah. undefined selama harga belum termuat;
+// Harga "mulai dari" = unit termurah yang sedang tidak dikontrak. undefined selama harga belum termuat;
 // jangan diganti angka cadangan, nanti tamu melihat harga yang salah.
 export function useStartingPrice(): number | undefined {
   const { data: units = [] } = useUnits();
-  return units.length > 0 ? Math.min(...units.map((u) => u.pricePerNight)) : undefined;
+  const open = units.filter((u) => !u.leasedUntil);
+  const pool = open.length > 0 ? open : units;
+  return pool.length > 0 ? Math.min(...pool.map((u) => u.pricePerNight)) : undefined;
 }

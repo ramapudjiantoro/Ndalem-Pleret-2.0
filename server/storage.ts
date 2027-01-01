@@ -1,6 +1,6 @@
 import { bookedPricePerNight } from "@shared/pricing";
 import { db as rawDb } from "./db";
-import { eq, and, gt, gte, lt, lte, ne, inArray } from "drizzle-orm";
+import { eq, and, gt, gte, lt, lte, ne, inArray, sql } from "drizzle-orm";
 
 // Guard: throw a friendly error if DATABASE_URL was never set
 function requireDb() {
@@ -44,6 +44,12 @@ function toDateStr(val: unknown): string {
   return String(val).slice(0, 10);
 }
 
+function nextDay(ds: string): string {
+  const d = new Date(ds + "T12:00:00Z"); // siang UTC: aman dari geseran zona waktu
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 // ─── HELPER: generate booking reference ──────────────────────────────────────
 function generateBookingRef(): string {
   const date = new Date();
@@ -62,6 +68,8 @@ export interface IStorage {
   getUnit(id: number): Promise<Unit | undefined>;
   seedUnitsIfEmpty(): Promise<void>;
   updateUnitPrice(id: number, pricePerNight: number): Promise<Unit | undefined>;
+  /** unitId → tanggal terakhir sewa jangka panjang yang sedang berjalan */
+  getActiveLeases(): Promise<Map<number, string>>;
 
   // Availability
   getBookedDates(unitId: number, start: string, end: string): Promise<string[]>;
@@ -128,6 +136,26 @@ export class DatabaseStorage implements IStorage {
   async listUnits(): Promise<Unit[]> {
     // Urutan wajib tetap: beranda memasangkan foto & detail berdasarkan urutan unit.
     return db.select().from(units).where(eq(units.isActive, true)).orderBy(units.id);
+  }
+
+  // Sewa jangka panjang = blokir tanggal yang alasannya memuat kata "kontrak" (diisi di
+  // admin → Kelola Tanggal; bebas: "udah di kontrak", "kontrakan p tio"; "kontraktor" tidak dihitung). Dihitung aktif hanya bila rentangnya memuat hari ini.
+  async getActiveLeases(): Promise<Map<number, string>> {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
+    const rows = await db
+      .select({ unitId: blockedDates.unitId, date: blockedDates.date })
+      .from(blockedDates)
+      .where(and(sql`${blockedDates.reason} ~* ${"kontrak(?!tor)"}`, gte(blockedDates.date, today)))
+      .orderBy(blockedDates.date);
+
+    const leases = new Map<number, string>();
+    for (const row of rows) {
+      const ds = toDateStr(row.date);
+      const last = leases.get(row.unitId);
+      // Lanjutkan hanya selama tanggalnya berurutan, dimulai dari hari ini.
+      if (last === undefined ? ds === today : ds === nextDay(last)) leases.set(row.unitId, ds);
+    }
+    return leases;
   }
 
   async getUnit(id: number): Promise<Unit | undefined> {

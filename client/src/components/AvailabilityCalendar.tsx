@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAllUnitsAvailability } from "@/hooks/use-availability";
 import { useUnits } from "@/hooks/use-units";
 import { SectionHeading } from "./SectionHeading";
+import { availableAgainLabel } from "./LeasedStamp";
 import { useLang, DAYS, MONTHS, nightsLabel } from "@/lib/i18n";
 
 function CalendarGrid({
@@ -71,9 +72,12 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
   const { data: availabilityMap = {}, isLoading } = useAllUnitsAvailability(unitIds);
 
   const [viewMonth, setViewMonth] = useState(() => new Date());
-  const [selectedUnitIndex, setSelectedUnitIndex] = useState(0);
+  // Sebelum tamu memilih, tampilkan unit pertama yang tidak sedang dikontrak.
+  const [pickedUnitIndex, setPickedUnitIndex] = useState<number | null>(null);
+  const selectedUnitIndex = pickedUnitIndex ?? Math.max(0, units.findIndex((u) => !u.leasedUntil));
 
   const selectedUnit = units[selectedUnitIndex];
+  const leasedUntil = selectedUnit?.leasedUntil;
   const selectedUnitUnavailable = selectedUnit ? (availabilityMap[selectedUnit.id] ?? []) : [];
 
   const today = new Date();
@@ -107,7 +111,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
               {units.map((unit, idx) => (
                 <button
                   key={unit.id}
-                  onClick={() => setSelectedUnitIndex(idx)}
+                  onClick={() => setPickedUnitIndex(idx)}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                     selectedUnitIndex === idx
                       ? "bg-primary text-white shadow-md"
@@ -143,7 +147,12 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
                   </p>
                 </div>
               </div>
-              {availableCount <= 5 && availableCount > 0 && (
+              {leasedUntil && (
+                <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700 font-medium dark:bg-red-900/30 dark:border-red-700/40 dark:text-red-300">
+                  {t("Unit ini sedang dikontrak.", "This unit is currently rented out.")} {availableAgainLabel(leasedUntil, lang)}.
+                </div>
+              )}
+              {!leasedUntil && availableCount <= 5 && availableCount > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800 font-medium dark:bg-amber-900/30 dark:border-amber-700/40 dark:text-amber-300">
                   {lang === "en" ? (
                     <>⚠️ Only <strong>{nightsLabel(availableCount, lang)}</strong> left this month — book soon!</>
@@ -152,7 +161,7 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
                   )}
                 </div>
               )}
-              {availableCount === 0 && !isLoading && (
+              {!leasedUntil && availableCount === 0 && !isLoading && (
                 <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700 font-medium dark:bg-red-900/30 dark:border-red-700/40 dark:text-red-300">
                   {t("Unit ini penuh bulan ini. Cek bulan berikutnya.", "This unit is fully booked this month. Check next month.")}
                 </div>
@@ -181,9 +190,12 @@ export function AvailabilityCalendar({ onOpenBooking }: AvailabilityCalendarProp
             <Button
               size="lg"
               className="w-full rounded-xl h-12 font-semibold text-base shadow-lg"
+              disabled={!!leasedUntil}
               onClick={() => onOpenBooking(selectedUnit?.id)}
             >
-              {t("Pesan", "Book")} {selectedUnit?.name.replace(" — Ndalem Pleret", "") ?? "Unit"} {t("Sekarang", "Now")}
+              {leasedUntil
+                ? t("Sedang Dikontrak", "Rented Out")
+                : `${t("Pesan", "Book")} ${selectedUnit?.name.replace(" — Ndalem Pleret", "") ?? "Unit"} ${t("Sekarang", "Now")}`}
             </Button>
           </motion.div>
 

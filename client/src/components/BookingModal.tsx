@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUnits } from "@/hooks/use-units";
+import { LeasedStamp, availableAgainLabel } from "@/components/LeasedStamp";
 import { formatIDR } from "@shared/format";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { useAvailability } from "@/hooks/use-availability";
@@ -179,6 +180,7 @@ export function BookingModal({ isOpen, onClose, preselectedUnitId }: BookingModa
 
   function handleStep1Continue() {
     if (!selectedUnitId) { setFormError(t("Pilih unit terlebih dahulu", "Please choose a unit first")); return; }
+    if (selectedUnit?.leasedUntil) { setFormError(t("Unit ini sedang dikontrak. Silakan pilih unit lain.", "This unit is currently rented out. Please choose another unit.")); return; }
     if (!checkIn || !checkOut) { setFormError(t("Pilih tanggal check-in dan check-out", "Please select your check-in and check-out dates")); return; }
     if (!isAfter(checkOut, checkIn)) { setFormError(t("Check-out harus minimal 1 malam setelah check-in", "Check-out must be at least 1 night after check-in")); return; }
 
@@ -350,16 +352,18 @@ export function BookingModal({ isOpen, onClose, preselectedUnitId }: BookingModa
                       {units.map((unit) => (
                         <button
                           key={unit.id}
+                          disabled={!!unit.leasedUntil}
                           onClick={() => setSelectedUnitId(unit.id)}
-                          className={`relative text-left rounded-xl border-2 transition-all overflow-hidden ${selectedUnitId === unit.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 bg-white dark:bg-card/60"}`}
+                          className={`disabled:cursor-not-allowed relative text-left rounded-xl border-2 transition-all overflow-hidden ${selectedUnitId === unit.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 bg-white dark:bg-card/60"}`}
                         >
                           {UNIT_PREVIEW[unit.id] && (
-                            <div className="w-full h-28 overflow-hidden">
+                            <div className="relative w-full h-28 overflow-hidden">
                               <img
                                 src={UNIT_PREVIEW[unit.id]}
                                 alt={t(`Ruang keluarga ${unit.name}`, `${unit.name} living room`)}
                                 className="w-full h-full object-cover"
                               />
+                              {unit.leasedUntil && <LeasedStamp size="sm" />}
                             </div>
                           )}
                           <div className="p-3">
@@ -372,6 +376,9 @@ export function BookingModal({ isOpen, onClose, preselectedUnitId }: BookingModa
                               <PriceDisplay currentPrice={unit.pricePerNight} size="sm" />
                               <span className="text-xs text-muted-foreground pb-0.5">{t("/malam", "/night")}</span>
                             </div>
+                            {unit.leasedUntil && (
+                              <p className="mt-1.5 text-xs font-semibold text-red-600 dark:text-red-400">{availableAgainLabel(unit.leasedUntil, lang)}</p>
+                            )}
                           </div>
                           {selectedUnitId === unit.id && (
                             <div className="absolute top-2 right-2 bg-primary rounded-full p-0.5"><Check className="w-3 h-3 text-white" /></div>

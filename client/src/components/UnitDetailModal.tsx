@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatIDR } from "@shared/format";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { useUnits } from "@/hooks/use-units";
+import { LeasedStamp, availableAgainLabel } from "./LeasedStamp";
 import { useLang, type Lang } from "@/lib/i18n";
 
 interface UnitDetail {
@@ -178,7 +179,9 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
   if (!slug) return null;
   const unit = getUnitDetail(slug, lang);
   // Harga selalu dari database (tab "Harga" di admin), bukan dari UNIT_DETAILS.
-  const pricePerNight = units.find((u) => u.id === unit.id)?.pricePerNight;
+  const dbUnit = units.find((u) => u.id === unit.id);
+  const pricePerNight = dbUnit?.pricePerNight;
+  const leasedUntil = dbUnit?.leasedUntil;
   const photos = unit.photos;
 
   function prev() { setPhotoIdx((i) => (i - 1 + photos.length) % photos.length); }
@@ -221,6 +224,7 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
               />
               {/* Gradient */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+              {leasedUntil && photoIdx === 0 && <LeasedStamp size="lg" />}
 
               {/* Nav arrows */}
               <button onClick={prev}
@@ -315,11 +319,14 @@ export function UnitDetailModal({ slug, onClose, onBook }: UnitDetailModalProps)
               <p className="text-xs text-muted-foreground text-right">+ deposit<br/>Rp500.000</p>
             </div>
             <Button
+              disabled={!!leasedUntil}
               onClick={() => { onClose(); onBook(unit.id); }}
               className="w-full h-12 rounded-xl font-bold text-base"
             >
               <Calendar className="w-4 h-4 mr-2" />
-              {t("Pesan", "Book")} {unit.name}
+              {leasedUntil
+                ? `${t("Sedang dikontrak", "Rented out")} · ${availableAgainLabel(leasedUntil, lang)}`
+                : `${t("Pesan", "Book")} ${unit.name}`}
             </Button>
           </div>
         </motion.div>

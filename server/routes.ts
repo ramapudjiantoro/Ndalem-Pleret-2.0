@@ -59,8 +59,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // ── Public: Units ──────────────────────────────────────────────────────────
   app.get("/api/units", async (_req, res) => {
-    const unitList = await storage.listUnits();
-    res.json(unitList);
+    const [unitList, leases] = await Promise.all([storage.listUnits(), storage.getActiveLeases()]);
+    // Hanya tanggal akhirnya yang publik; alasan blokir tetap internal.
+    res.json(unitList.map((u) => ({ ...u, leasedUntil: leases.get(u.id) ?? null })));
   });
 
   // ── Admin: Update unit price ───────────────────────────────────────────────

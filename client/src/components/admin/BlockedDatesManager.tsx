@@ -237,6 +237,9 @@ export function BlockedDatesManager({
             <div>
               <Label className="text-xs mb-1 block">Alasan (opsional)</Label>
               <Input placeholder="Contoh: Maintenance, Acara Keluarga" value={blockForm.reason} onChange={(e) => setBlockForm((f) => ({ ...f, reason: e.target.value }))} />
+              <p className="text-xs text-muted-foreground mt-1">
+                Kalau alasannya memuat kata "kontrak", website menampilkan cap "Sedang Dikontrak" selama rentang itu berjalan.
+              </p>
             </div>
             {blockRangeInvalid && <p className="text-xs text-red-600">Tanggal akhir tidak boleh sebelum tanggal awal.</p>}
             <Button
